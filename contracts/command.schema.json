@@ -1,0 +1,53 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Bridge demo API command v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["command_id", "hub_session", "type", "payload"],
+  "properties": {
+    "command_id": { "type": "string", "minLength": 1, "maxLength": 128 },
+    "hub_session": { "type": "string", "minLength": 1, "maxLength": 128 },
+    "type": { "enum": ["mode.apply", "control.arm", "target.set", "lease.renew", "control.release", "demo.takeover", "demo.fault", "fault.reset", "screen.assign", "screen.identify", "system.start"] },
+    "mode_epoch": { "type": "integer", "minimum": -1 },
+    "control_generation": { "type": "integer", "minimum": 0 },
+    "payload": { "type": "object" }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "type": { "enum": ["mode.apply", "control.arm", "target.set", "lease.renew", "demo.takeover", "demo.fault", "fault.reset"] } } },
+      "then": { "required": ["mode_epoch", "control_generation"] }
+    },
+    {
+      "if": { "properties": { "type": { "const": "mode.apply" } } },
+      "then": { "properties": { "payload": { "type": "object", "additionalProperties": false, "required": ["ship"], "properties": { "ship": { "enum": [0, 1, 2, "0", "1", "2"] } } } } }
+    },
+    {
+      "if": { "properties": { "type": { "const": "target.set" } } },
+      "then": { "properties": { "payload": { "type": "object", "additionalProperties": false, "required": ["targets"], "properties": {
+        "targets": { "type": "array", "minItems": 1, "maxItems": 9, "items": { "type": "object", "additionalProperties": false, "required": ["axis_id", "target_deg"], "properties": {
+          "axis_id": { "type": "string", "minLength": 1, "maxLength": 64 }, "target_deg": { "type": "number" }
+        } } }
+      } } } }
+    },
+    {
+      "if": { "properties": { "type": { "const": "lease.renew" } } },
+      "then": { "properties": { "payload": { "type": "object", "additionalProperties": false, "required": ["challenge"], "properties": { "challenge": { "type": "string", "minLength": 1, "maxLength": 128 } } } } }
+    },
+    {
+      "if": { "properties": { "type": { "const": "demo.fault" } } },
+      "then": { "properties": { "payload": { "type": "object", "additionalProperties": false, "required": ["axis_id", "enabled"], "properties": { "axis_id": { "type": "string", "maxLength": 64 }, "enabled": { "type": "boolean" } } } } }
+    },
+    {
+      "if": { "properties": { "type": { "const": "screen.assign" } } },
+      "then": { "properties": { "payload": { "type": "object", "additionalProperties": false, "required": ["device_id", "role"], "properties": { "device_id": { "type": "string", "pattern": "^(T10|R4)-[0-9A-F]{6}$" }, "role": { "type": "string", "maxLength": 32 } } } } }
+    },
+    {
+      "if": { "properties": { "type": { "const": "screen.identify" } } },
+      "then": { "properties": { "payload": { "type": "object", "additionalProperties": false, "required": ["device_id"], "properties": { "device_id": { "type": "string", "pattern": "^(T10|R4)-[0-9A-F]{6}$" } } } } }
+    },
+    {
+      "if": { "properties": { "type": { "enum": ["control.arm", "control.release", "demo.takeover", "fault.reset", "system.start"] } } },
+      "then": { "properties": { "payload": { "type": "object", "maxProperties": 0 } } }
+    }
+  ]
+}

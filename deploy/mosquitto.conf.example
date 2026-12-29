@@ -1,0 +1,7 @@
+listener 1883 127.0.0.1
+allow_anonymous false
+password_file runtime/mosquitto.passwd
+acl_file deploy/mosquitto.acl.example
+persistence false
+log_type warning
+log_type error

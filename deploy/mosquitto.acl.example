@@ -1,0 +1,20 @@
+user hub
+topic read screen/+/status
+topic read screen/+/config
+topic read screen/+/cmd
+topic write ship/#
+topic write system/state
+topic write hub/mode
+topic write screen/+/config
+topic write screen/+/identify
+topic write screen/+/display
+
+pattern read ship/#
+pattern read system/state
+pattern read hub/mode
+pattern read screen/+/config
+pattern read screen/%u/identify
+pattern read screen/%u/display
+pattern write screen/%u/status
+pattern write screen/%u/config
+pattern write screen/%u/cmd
